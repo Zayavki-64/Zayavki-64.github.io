@@ -40,7 +40,7 @@ main{padding:18px 16px 60px}
 <form id="f"><input id="code" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Код торгового"><button>Показать</button></form>
 </div></header>
 <main><div class="w" id="out"><p class="msg" id="info"></p></div></main>
-<script id="data" type="application/json">{"date": "", "salt": "ODwFrRUlMmqsHdQSi2kBMA==", "iter": 150000, "items": []}</script>
+<script id="data" type="application/json">{"date": "", "salt": "KUOVJutQmTWGWWW7yt13Tw==", "iter": 150000, "items": []}</script>
 <script>
 {
 const D=JSON.parse(document.getElementById('data').textContent);
@@ -48,7 +48,7 @@ const out=document.getElementById('out'),info=document.getElementById('info');
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const fmt=n=>Number(n).toLocaleString('ru-RU');
 info.textContent=D.items.length?'Заявки на '+D.date:'Заявок пока нет · Әзірге тапсырыс жоқ';
-document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
+const go=async()=>{
   const code=document.getElementById('code').value.trim();if(!code)return;
   info.textContent='Проверяю…';out.querySelectorAll('.card').forEach(c=>c.remove());
   try{const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
@@ -63,7 +63,10 @@ document.getElementById('f').addEventListener('submit',async e=>{e.preventDefaul
       if(o.ret){const r=el('div','ret');r.append(el('div','lbl','Заберите: списание / возврат · Қайтарым'));r.append(el('div','items',o.ret));c.append(r)}
       out.append(c);n++}catch(_){}}
     info.textContent=n?'':'По этому коду заявки нет · Бұл код бойынша тапсырыс жоқ'}
-  catch(err){info.textContent='Не получилось открыть. Обновите страницу.'}});
+  catch(err){info.textContent='Не получилось открыть. Обновите страницу.'}};
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();go()});
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(/^\d{4,8}$/.test(h)){document.getElementById('code').value=h;go()}};
+addEventListener('hashchange',fromHash);fromHash();
 }
 </script>
 </body>
